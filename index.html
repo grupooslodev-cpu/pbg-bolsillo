@@ -237,6 +237,9 @@ button.copiar:focus-visible { outline: 2px solid var(--paper); outline-offset: 2
    o el teléfono del otro no lo lee. Es la única superficie clara de la
    página, y está bien que lo sea: es lo que hay que apuntar. */
 .qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 0.2rem; }
+/* El QR de la página va solo y más chico: es el de "llevátela", no la
+   acción principal de la tarjeta. */
+.qrs.una { grid-template-columns: 148px; }
 .qr { min-width: 0; }
 .qr img {
   display: block; width: 100%; height: auto; aspect-ratio: 1;

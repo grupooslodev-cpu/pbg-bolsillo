@@ -213,7 +213,12 @@
   var v9b = el("div", "vista");
   v9b.innerHTML =
     '<div class="texto lado">' +
-      '<h3 class="t">Hablemos</h3>' +
+      '<h3 class="t">Llevate esta página</h3>' +
+      '<p class="sub">El otro la escanea y la tiene en su teléfono.</p>' +
+      '<div class="qrs una"><div class="qr">' +
+        '<img src="img/qr-pagina.svg" alt="Código QR que abre esta misma página">' +
+      '</div></div>' +
+      '<h3 class="t" style="margin-top:1.6rem">Hablemos</h3>' +
       '<p class="sub">Por si prefieren anotarlos.</p>' +
       '<div class="fila"><p class="k">Marcelo Saul</p><p class="v" id="cel">+54 9 11 6450-3300</p>' +
         '<button class="copiar" type="button" data-copiar="cel">Copiar</button></div>' +

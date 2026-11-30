@@ -15,7 +15,7 @@
 // vieja sin saberlo. Es el error más fácil de cometer acá.
 // ════════════════════════════════════════════════════════════════════════════
 
-var VERSION = "pbg-bolsillo-v1";
+var VERSION = "pbg-bolsillo-v2";
 
 var OBRAS = ["sh", "tli", "tp", "sr", "ts", "sa"];
 var POR_OBRA = 6;
@@ -32,6 +32,7 @@ var NUCLEO = [
   "fonts/grotesk.woff2",
   "img/qr-marcelo.svg",
   "img/qr-instagram.svg",
+  "img/qr-pagina.svg",
   "apple-touch-icon.png",
   "icon-192.png",
   "icon-512.png"
