@@ -15,7 +15,7 @@
 // vieja sin saberlo. Es el error más fácil de cometer acá.
 // ════════════════════════════════════════════════════════════════════════════
 
-var VERSION = "pbg-bolsillo-v2";
+var VERSION = "pbg-bolsillo-v3";
 
 var OBRAS = ["sh", "tli", "tp", "sr", "ts", "sa"];
 var POR_OBRA = 6;
@@ -45,9 +45,21 @@ OBRAS.forEach(function (o) {
   for (var i = 1; i <= POR_OBRA; i++) FOTOS.push("img/" + o + "-" + i + ".jpg");
 });
 
+// 🔴 AL GUARDAR, SALTEAR LA CACHÉ DEL NAVEGADOR (`cache: "reload"`).
+//
+// Sin esto, subir la VERSION no alcanza: el service worker nuevo pide los
+// archivos, el navegador se los da de SU propia caché —todavía los viejos— y
+// los guarda como si fueran nuevos. Resultado: versión nueva, contenido
+// viejo, y nada que indique que pasó.
+//
+// Pasó de verdad el 2026-11-30: se subió a v2 con un QR nuevo y el teléfono
+// siguió mostrando la página sin el QR. GitHub Pages pone sus propias
+// cabeceras de caché y el `nginx.conf` de este repo no se aplica ahí.
+function pedirFresco(u) { return new Request(u, { cache: "reload" }); }
+
 self.addEventListener("install", function (e) {
   e.waitUntil(
-    caches.open(VERSION).then(function (c) { return c.addAll(NUCLEO); })
+    caches.open(VERSION).then(function (c) { return c.addAll(NUCLEO.map(pedirFresco)); })
       .then(function () { return self.skipWaiting(); })
   );
 });
