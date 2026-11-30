@@ -1,0 +1,4 @@
+# Es una herramienta del equipo comercial, no una landing: no tiene que
+# aparecer en buscadores ni competir con pbgdesarrollos.com.ar.
+User-agent: *
+Disallow: /

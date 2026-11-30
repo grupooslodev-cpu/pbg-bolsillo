@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PBG en el bolsillo</title>
+<meta name="description" content="Los proyectos de PBG Desarrollos: los seis en marcha y los ocho entregados.">
+
+<!-- 🔴 FUERA DE GOOGLE. Es una herramienta del equipo, no una landing: no
+     tiene que competir con pbgdesarrollos.com.ar ni aparecer en buscadores.
+     Cualquiera con el link entra; nadie la encuentra sin el link. -->
+<meta name="robots" content="noindex, nofollow">
+
+<!-- Que se instale en la pantalla de inicio del iPhone y abra sin Safari -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PBG">
+<meta name="theme-color" content="#141614">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<style>
+/* ───────────────────────────────────────────────────────────────────────────
+   Sistema PBG Desarrollos: sage monocromo sobre tinta, sin acento, sin
+   degradados ni texturas. Las fotos van completas (contain) sobre fondo
+   tinta: el pedido es ver el edificio entero, no un recorte.
+   Layout: un pasador. AL COSTADO se cambia de proyecto, PARA ABAJO se ven
+   más renders del proyecto en el que estás. Dos ejes, uno por mano.
+   Es una sola pantalla: la página nunca scrollea con el cuerpo.
+
+   🔴 ZONAS SEGURAS A MANO. Instalada en el iPhone la página corre por debajo
+   de la barra de estado y de la barra de gestos, así que cada borde suma su
+   env(safe-area-inset-*). Sin eso el texto de abajo queda tapado por la
+   rayita del home.
+   ─────────────────────────────────────────────────────────────────────── */
+:root {
+  --ink:     #141614;
+  --ink-2:   #1E211E;
+  --paper:   #FBFBF9;
+  --sage:    #B7C4BA;
+  --sage-d:  #545C56;
+  --soft:    #8E9A91;
+  --rule:    #333A35;
+
+  --sans: "ALS Hauss", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --data: "Space Grotesk PBG", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --abajo: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+
+@font-face { font-family: "ALS Hauss"; src: url("fonts/hauss-book.woff2") format("woff2");   font-weight: 350; font-display: swap; }
+@font-face { font-family: "ALS Hauss"; src: url("fonts/hauss-medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "ALS Hauss"; src: url("fonts/hauss-bold.woff2") format("woff2");   font-weight: 700; font-display: swap; }
+@font-face { font-family: "Space Grotesk PBG"; src: url("fonts/grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-weight: 350;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+img { max-width: 100%; }
+/* La franja de la barra de estado, pintada en tinta. */
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--ink);
+}
+
+.lado { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* ── El pasador ─────────────────────────────────────────────────────────── */
+#deck {
+  display: flex; height: 100%; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+#deck::-webkit-scrollbar { display: none; }
+.col {
+  flex: 0 0 100%; width: 100%; height: 100%;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  overflow-y: auto; overflow-x: hidden;
+  scroll-snap-type: y mandatory; scroll-behavior: smooth;
+  overscroll-behavior: contain; scrollbar-width: none;
+}
+.col::-webkit-scrollbar { display: none; }
+.vista {
+  height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  #deck, .col { scroll-behavior: auto; }
+}
+
+/* ── Barra de arriba: en qué tarjeta estás + pantalla completa ──────────── */
+#barra {
+  position: fixed; left: 0; right: 0; z-index: 30;
+  top: env(safe-area-inset-top, 0px);
+  display: flex; align-items: center; gap: 12px;
+  padding-top: 12px; padding-bottom: 12px;
+}
+#tramos { display: flex; gap: 4px; flex: 1; min-width: 0; }
+#tramos i {
+  display: block; flex: 1; height: 2px; background: #4A524C; border-radius: 1px;
+  transition: background 220ms ease;
+}
+#tramos i.on { background: var(--paper); }
+#pantalla {
+  flex: none; width: 34px; height: 34px; padding: 0;
+  display: grid; place-items: center;
+  background: rgba(20,22,20,.55); border: 1px solid var(--rule);
+  color: var(--paper); cursor: pointer;
+}
+#pantalla svg { width: 15px; height: 15px; display: block; }
+#pantalla:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+
+/* ── Foto ───────────────────────────────────────────────────────────────── */
+.foto {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; place-items: center; padding: 14px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 58px);
+}
+.vista.conficha .foto { flex: 0 1 auto; height: 56%; }
+.foto img {
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto; object-fit: contain;
+  border-radius: 14px; display: block;
+}
+
+/* ── Ficha del proyecto (primera vista de cada obra) ────────────────────── */
+.ficha {
+  flex: 1 1 auto; min-height: 0; overflow: hidden;
+  padding-bottom: calc(24px + var(--abajo));
+  display: flex; flex-direction: column; justify-content: center; gap: 0.55rem;
+}
+.linea {
+  font-family: var(--data); font-size: 0.68rem; text-transform: uppercase;
+  letter-spacing: 0.24em; color: var(--sage); margin: 0;
+}
+.tag {
+  display: inline-block; margin-left: 0.55rem; padding: 0.1rem 0.45rem;
+  background: var(--sage); color: var(--ink); font-size: 0.6rem;
+  letter-spacing: 0.16em; vertical-align: 0.12em;
+}
+.ficha h2 {
+  font-weight: 500; font-size: 1.5rem; line-height: 1.1; letter-spacing: 0.03em;
+  text-transform: uppercase; margin: 0;
+}
+.dir { font-size: 0.86rem; color: var(--sage); margin: 0; }
+.frase { font-size: 0.92rem; margin: 0.2rem 0 0; color: #DDE3DE; }
+.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; margin-top: 0.35rem; }
+.dato { padding: 0.5rem 0; border-top: 1px solid var(--rule); min-width: 0; }
+.dato .k {
+  font-family: var(--data); font-size: 0.6rem; text-transform: uppercase;
+  letter-spacing: 0.14em; color: var(--soft); margin: 0 0 0.1rem;
+}
+.dato .v { font-size: 0.82rem; font-weight: 500; margin: 0; }
+.nota { font-size: 0.78rem; color: var(--soft); margin: 0.3rem 0 0; }
+
+/* ── Pie de una foto suelta ─────────────────────────────────────────────── */
+.pie {
+  flex: none; padding-bottom: calc(24px + var(--abajo));
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+}
+.pie .q { font-family: var(--data); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper); margin: 0; }
+.pie .n { font-family: var(--data); font-size: 0.7rem; color: var(--soft); margin: 0; flex: none; font-variant-numeric: tabular-nums; }
+
+/* ── Pista de "hay más abajo" ───────────────────────────────────────────── */
+.mas {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: center;
+  padding-bottom: calc(6px + var(--abajo));
+  pointer-events: none;
+}
+.mas span {
+  font-family: var(--data); font-size: 0.62rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--soft);
+}
+
+/* ── Tarjetas de texto (PBG, entregados, contacto) ──────────────────────── */
+.texto {
+  height: 100%; overflow-y: auto; scrollbar-width: none;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 62px);
+  padding-bottom: calc(30px + var(--abajo));
+  display: flex; flex-direction: column; justify-content: center;
+}
+.texto::-webkit-scrollbar { display: none; }
+.eyebrow {
+  font-family: var(--data); font-size: 0.66rem; text-transform: uppercase;
+  letter-spacing: 0.2em; color: var(--sage); margin: 0 0 0.8rem;
+}
+.marca { font-weight: 500; font-size: 2.3rem; letter-spacing: 0.32em; text-transform: uppercase; margin: 0; }
+.bajada { font-family: var(--data); font-size: 0.66rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--sage); margin: 0.1rem 0 1.6rem; }
+.claim { font-weight: 500; font-size: 1.45rem; line-height: 1.15; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; margin: 0 0 1.5rem; }
+.cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; }
+.cifra .n { font-family: var(--data); font-weight: 500; font-size: 1.75rem; line-height: 1; font-variant-numeric: tabular-nums; margin: 0 0 0.25rem; }
+.cifra .l { font-family: var(--data); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--sage); margin: 0; }
+.cifra .d { font-size: 0.68rem; color: var(--soft); margin: 0.2rem 0 0; line-height: 1.35; }
+.donde { font-size: 0.82rem; color: var(--sage); margin: 1.4rem 0 0; padding-top: 1rem; border-top: 1px solid var(--rule); }
+#guardada { font-family: var(--data); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); margin: 0.7rem 0 0; }
+#guardada[hidden] { display: none; }
+
+h3.t { font-weight: 500; font-size: 1.25rem; letter-spacing: 0.07em; text-transform: uppercase; margin: 0 0 0.3rem; }
+p.sub { color: var(--soft); font-size: 0.84rem; margin: 0 0 1.3rem; }
+
+.hecho { display: grid; grid-template-columns: 3rem 1fr; gap: 0.8rem; align-items: baseline; padding: 0.62rem 0; border-top: 1px solid var(--rule); }
+.hecho:last-child { border-bottom: 1px solid var(--rule); }
+.hecho .anio { font-family: var(--data); font-size: 0.78rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.hecho .n2 { font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.82rem; margin: 0; }
+.hecho .a2 { font-size: 0.76rem; color: var(--soft); margin: 0.05rem 0 0; }
+
+.fila { padding: 0.72rem 0; border-top: 1px solid var(--rule); }
+.fila:last-of-type { border-bottom: 1px solid var(--rule); }
+.fila .k { font-family: var(--data); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--soft); margin: 0 0 0.15rem; }
+.fila .v { font-size: 0.92rem; margin: 0; word-break: break-word; }
+.fila a { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+button.copiar {
+  margin-top: 0.4rem; padding: 0.35rem 0.75rem; background: none;
+  border: 1px solid var(--sage); color: var(--paper); font-family: var(--data);
+  font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.14em; cursor: pointer;
+}
+button.copiar:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.aliados { font-size: 0.88rem; margin: 0.3rem 0 0; }
+
+/* ── Los QR ─────────────────────────────────────────────────────────────── */
+/* Fondo claro y tinta: un QR tiene que tener el contraste más alto posible
+   o el teléfono del otro no lo lee. Es la única superficie clara de la
+   página, y está bien que lo sea: es lo que hay que apuntar. */
+.qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 0.2rem; }
+.qr { min-width: 0; }
+.qr img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1;
+  background: var(--paper); border-radius: 10px; padding: 6px;
+}
+.qr .k {
+  font-family: var(--data); font-size: 0.6rem; text-transform: uppercase;
+  letter-spacing: 0.14em; color: var(--sage); margin: 0.55rem 0 0.1rem;
+}
+.qr .v { font-size: 0.8rem; font-weight: 500; margin: 0; line-height: 1.25; }
+.qr .d { font-size: 0.72rem; color: var(--soft); margin: 0.12rem 0 0; }
+@media (max-width: 340px) { .qrs { grid-template-columns: 1fr; } }
+
+/* En pantalla ancha el pasador no tiene sentido a lo ancho completo:
+   la tarjeta se centra y queda con proporción de teléfono. */
+@media (min-width: 760px) {
+  .col > .vista > .lado, .texto.lado { max-width: 620px; margin-inline: auto; width: 100%; }
+  .foto { padding: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div id="barra" class="lado">
+  <div id="tramos" aria-hidden="true"></div>
+  <button id="pantalla" type="button" title="Pantalla completa" aria-label="Pantalla completa">
+    <svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M1 5V1h4M14 5V1h-4M1 10v4h4M14 10v4h-4"/>
+    </svg>
+  </button>
+</div>
+
+<div id="deck"></div>
+
+<script src="app.js"></script>
+<script>
+// El guardado para usar sin señal. Si el navegador no sabe hacerlo, la
+// página anda igual: simplemente necesita conexión.
+//
+// 🔴 EL CARTEL "ANDA SIN SEÑAL" SE CUENTA, NO SE ANUNCIA.
+// La primera versión lo mostraba cuando el service worker avisaba que había
+// terminado. Dos problemas: ese aviso queda encolado hasta que alguien
+// destraba la cola, y en la segunda visita no se manda nunca porque el
+// service worker ya estaba activo. Resultado: el cartel no aparecía aunque
+// las 36 fotos estuvieran guardadas. Ahora la página CUENTA lo guardado: el
+// cartel aparece cuando es verdad.
+(function () {
+  var ESPERADAS = 36;
+
+  function contarGuardado() {
+    if (!("caches" in window)) return;
+    caches.keys().then(function (claves) {
+      var mias = claves.filter(function (k) { return k.indexOf("pbg-bolsillo") === 0; });
+      return Promise.all(mias.map(function (k) {
+        return caches.open(k).then(function (c) { return c.keys(); });
+      })).then(function (listas) {
+        var fotos = 0;
+        listas.forEach(function (l) {
+          l.forEach(function (r) { if (/\/img\/[^/]+\.jpg$/.test(r.url)) fotos++; });
+        });
+        var cartel = document.getElementById("guardada");
+        if (cartel && fotos >= ESPERADAS) cartel.hidden = false;
+      });
+    }).catch(function () { /* sin guardado, sin cartel */ });
+  }
+
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+    navigator.serviceWorker.addEventListener("message", function (e) {
+      if (e.data && e.data.listo) contarGuardado();
+    });
+    // Sin esto los mensajes del service worker quedan encolados y el
+    // listener de arriba no se entera de ninguno.
+    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+    contarGuardado();
+    // Mientras baja las fotos, se vuelve a contar cada tanto; cuando llega a
+    // las 36 el cartel aparece solo.
+    var n = 0;
+    var reloj = setInterval(function () {
+      n++;
+      contarGuardado();
+      if (n > 20 || !document.getElementById("guardada").hidden) clearInterval(reloj);
+    }, 2000);
+  });
+})();
+</script>
+</body>
+</html>
