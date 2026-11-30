@@ -15,7 +15,7 @@
 // vieja sin saberlo. Es el error más fácil de cometer acá.
 // ════════════════════════════════════════════════════════════════════════════
 
-var VERSION = "pbg-bolsillo-v3";
+var VERSION = "pbg-bolsillo-v4";
 
 var OBRAS = ["sh", "tli", "tp", "sr", "ts", "sa"];
 var POR_OBRA = 6;
